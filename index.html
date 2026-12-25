@@ -760,6 +760,8 @@
 
   <script>
     const STORAGE_KEY = 'aleazalea_arisan_participants_v1';
+    const TELEPREM_CLAIMED_KEY = 'aleazalea_teleprem_1b_claimed_v1';
+    let hasLoadedParticipantsOnce = false;
 
     function updateClock() {
       const now = new Date();
@@ -823,6 +825,14 @@
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(participants)); } catch (e) {}
     }
 
+    function resetTelepremClaimIfJarEmpty() {
+    // Hanya reset setelah fase load awal selesai dan jumlah peserta benar-benar 0
+      if (!hasLoadedParticipantsOnce) return;
+      if (participants.length === 0) {
+        try { localStorage.setItem(TELEPREM_CLAIMED_KEY, 'false'); } catch (e) {}
+      }
+    }
+
     function loadParticipants() {
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
@@ -831,6 +841,7 @@
           document.getElementById('namesInput').value = participants.join('\n');
         }
       } catch (e) {}
+      hasLoadedParticipantsOnce = true;
     }
 
     function updateUI() {
@@ -843,6 +854,7 @@
       const raw = document.getElementById('namesInput').value;
       participants = raw.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
       saveParticipants();
+      resetTelepremClaimIfJarEmpty();
       createPotBalls();
       updateUI();
     }
@@ -850,6 +862,7 @@
     function syncTextareaFromParticipants() {
       document.getElementById('namesInput').value = participants.join('\n');
       saveParticipants();
+      resetTelepremClaimIfJarEmpty();
     }
 
     function createPotBalls() {
