@@ -576,6 +576,14 @@
             : 'SELAMAT KAMU MENDAPATKAN';
         document.getElementById('modal-prize-title').textContent = data.prize.title;
 
+        const overlay = document.getElementById('prize-overlay');
+        const card = document.getElementById('prize-modal-card');
+        overlay.classList.remove('hidden-overlay');
+        card.classList.remove('prize-card-animate');
+        void card.offsetWidth;
+        card.classList.add('prize-card-animate');
+    }
+
     function resetStage() {
         document.getElementById('prize-overlay').classList.add('hidden-overlay');
         prepareStageData();
