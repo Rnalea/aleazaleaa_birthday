@@ -341,26 +341,42 @@
      *  25% Saldo (Dana/Gopay/PF) : 3000 / 2525 / 2500 / 2000 (25% masing-masing)
      *  35% Saldo (Dana/Gopay/PF) : 1500 / 1212 / 1200 / 1000 (25% masing-masing)
      */
-    function rollWeightedPrize() {
-        const r = Math.random() * 100;
+    const TELEPREM_CLAIMED_KEY = 'aleazalea_teleprem_1b_claimed_v1';
 
-        if (r < 5) {
-            return { icon: "⭐", title: "TelePrem 1B" };
-        } else if (r < 20) { // 5 + 15
+    function isTelepremClaimed() {
+        try { return localStorage.getItem(TELEPREM_CLAIMED_KEY) === 'true'; } catch (e) { return false; }
+    }
+
+    function markTelepremClaimed() {
+        try { localStorage.setItem(TELEPREM_CLAIMED_KEY, 'true'); } catch (e) {}
+    }
+
+    function rollWeightedPrize() {
+        const telepremClaimed = isTelepremClaimed();
+        const totalWeight = telepremClaimed ? 95 : 100;
+        const r = Math.random() * totalWeight;
+
+        if (!telepremClaimed && r < 5) {
+            return { icon: "⭐", title: "TelePrem 1B", isTeleprem: true };
+        }
+        const offset = telepremClaimed ? 0 : 5;
+        const adj = r - offset;
+
+        if (adj < 15) {
             const isRose = Math.random() < 0.5;
-            return { icon: isRose ? "🌹" : "🧸", title: isRose ? "TeleGift Rose" : "TeleGift Bear" };
-        } else if (r < 40) { // 20 + 20
+            return { icon: isRose ? "🌹" : "🧸", title: isRose ? "TeleGift Rose" : "TeleGift Bear", isTeleprem: false };
+        } else if (adj < 35) { // 15 + 20
             const options = [5000, 4000];
             const nominal = options[Math.floor(Math.random() * options.length)];
-            return { icon: "💸", title: `Saldo (Dana/Gopay/PF) : Rp ${nominal}` };
-        } else if (r < 65) { // 40 + 25
+            return { icon: "💸", title: `Saldo (Dana/Gopay/PF) : Rp ${nominal}`, isTeleprem: false };
+        } else if (adj < 60) { // 35 + 25
             const options = [3000, 2525, 2500, 2000];
             const nominal = options[Math.floor(Math.random() * options.length)];
-            return { icon: "💵", title: `Saldo (Dana/Gopay/PF) : Rp ${nominal}` };
-        } else { // 65 - 100 (35%)
+            return { icon: "💵", title: `Saldo (Dana/Gopay/PF) : Rp ${nominal}`, isTeleprem: false };
+        } else { // 60 - 95 (35)
             const options = [1500, 1212, 1200, 1000];
             const nominal = options[Math.floor(Math.random() * options.length)];
-            return { icon: "💰", title: `Saldo (Dana/Gopay/PF) : Rp ${nominal}` };
+            return { icon: "💰", title: `Saldo (Dana/Gopay/PF) : Rp ${nominal}`, isTeleprem: false };
         }
     }
 
@@ -546,6 +562,10 @@
     }
 
     function showPrizePanel(data) {
+        if (data.prize && data.prize.isTeleprem) {
+            markTelepremClaimed();
+        }
+
         playSound('fanfare');
         launchConfetti();
 
@@ -555,14 +575,6 @@
             ? `SELAMAT ${winnerFromJar.toUpperCase()} MENDAPATKAN`
             : 'SELAMAT KAMU MENDAPATKAN';
         document.getElementById('modal-prize-title').textContent = data.prize.title;
-
-        const overlay = document.getElementById('prize-overlay');
-        const card = document.getElementById('prize-modal-card');
-        overlay.classList.remove('hidden-overlay');
-        card.classList.remove('prize-card-animate');
-        void card.offsetWidth;
-        card.classList.add('prize-card-animate');
-    }
 
     function resetStage() {
         document.getElementById('prize-overlay').classList.add('hidden-overlay');
